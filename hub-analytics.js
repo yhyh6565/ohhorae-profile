@@ -1,6 +1,6 @@
 (() => {
-  // Leave off until Metrics verifies production ingest and the owner approves activation.
-  const ENABLED = false;
+  // Rollback switch for the verified production endpoint.
+  const ENABLED = true;
   const ORIGIN = 'https://yhyh6565.github.io';
   const ENDPOINT = 'https://hub.yeonheedo1127.workers.dev/v2/e/ohhorae-profile';
   if (location.origin !== ORIGIN || !/^\/ohhorae-profile\/(?:index\.html)?$/.test(location.pathname)) return;
