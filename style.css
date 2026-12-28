@@ -106,3 +106,33 @@ h1 .profile-name { display: inline; margin: 0; color: inherit; font: inherit; }
   font-size: 14px;
 }
 .rights-notice p + p { margin-top: 12px; }
+
+#analytics-info {
+  min-height: 48px;
+  min-width: 48px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0 8px;
+}
+.footer > div { flex-wrap: wrap; gap: 8px 16px; }
+#analytics-privacy {
+  color: var(--text);
+  background: var(--panel);
+  border: 2px solid var(--border);
+  width: min(480px, calc(100% - 32px));
+  padding: 24px;
+}
+#analytics-privacy::backdrop { background: color-mix(in srgb, var(--deep) 80%, transparent); }
+#analytics-privacy h2 { font-size: 20px; }
+#analytics-privacy a, #analytics-privacy button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+}
+#analytics-privacy a { text-decoration: underline; }
+#analytics-privacy button {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  padding: 8px 12px;
+}
