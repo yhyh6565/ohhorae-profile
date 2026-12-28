@@ -40,18 +40,27 @@
   const newTab = () => t('새 탭', 'new tab');
   function originalCopy(game) {
     const original = node('details', 'original-copy');
-    original.append(node('summary', '', 'Original title and description'));
+    original.append(node('summary', '', t('원본 제목과 설명', 'Original title and description')));
     const text = node('div');
     text.lang = 'ko';
     text.append(node('strong', '', game.title), node('p', 'description', game.description));
     original.append(text);
     return original;
   }
+  const unofficialWorks = new Set(['lt-648541970', 'lt-648541969', 'lt-648543109']);
+  const unofficialLabel = () => t('비공식 팬 창작', 'Unofficial fan creation');
+  function renderRights() {
+    const visibleTopics = state.topic === '전체' ? data.topics : [state.topic];
+    const notices = visibleTopics.map(locale.rightsNotice).filter(Boolean);
+    $('#rights-notice').replaceChildren(...notices.map(text => node('p', '', text)));
+  }
   function showDetails(game) {
     $('#detail-title').textContent = gameTitle(game);
     $('#detail-title').lang = gameTitle(game) === game.title ? 'ko' : locale.language;
     $('#detail-description').textContent = gameDescription(game);
-    $('#detail-original').replaceChildren(...(locale.language === 'en' ? [originalCopy(game)] : []));
+    $('#detail-disclaimer').hidden = !unofficialWorks.has(game.id);
+    $('#detail-disclaimer').textContent = unofficialLabel();
+    $('#detail-original').replaceChildren(originalCopy(game));
     details.showModal();
   }
   function renderProfile() {
@@ -86,7 +95,8 @@
     play.setAttribute('aria-label', `${actionLabel(game)}: ${gameTitle(game)} (${newTab()})`);
     play.append(node('span', '', actionLabel(game)), node('span', 'pixel', '↗'));
     preview.append(image(game, 'preview-image'), meta, title, desc);
-    if (locale.language === 'en') preview.append(originalCopy(game));
+    if (unofficialWorks.has(game.id)) preview.append(node('p', 'unofficial', unofficialLabel()));
+    preview.append(originalCopy(game));
     preview.append(play);
   }
   function renderGames() {
@@ -102,13 +112,16 @@
       } else {
         card.type = 'button';
         card.setAttribute('aria-pressed', String(state.selected === game.id));
-        card.setAttribute('aria-label', t(`${game.title} 미리보기`, `Preview ${gameTitle(game)}`));
+        card.setAttribute('aria-label', t(`${gameTitle(game)} 미리보기`, `Preview ${gameTitle(game)}`));
         card.addEventListener('click', () => select(game.id));
       }
       const copy = node('span', 'game-copy');
       const title = node('span', 'game-title', gameTitle(game));
       title.lang = gameTitle(game) === game.title ? 'ko' : locale.language;
-      copy.append(title);
+      const text = node('span', 'game-card-text');
+      text.append(title);
+      if (unofficialWorks.has(game.id)) text.append(node('span', 'unofficial', unofficialLabel()));
+      copy.append(text);
       card.append(image(game, 'game-image'), copy);
       if (mobile.matches) {
         card.setAttribute('aria-label', `${gameTitle(game)}, ${actionLabel(game)} (${newTab()})`);
@@ -118,7 +131,7 @@
         const item = node('div', 'mobile-item');
         const detail = node('button', 'detail-button', t('작품 설명', 'Details'));
         detail.type = 'button';
-        detail.setAttribute('aria-label', t(`${game.title} 작품 설명`, `Details for ${gameTitle(game)}`));
+        detail.setAttribute('aria-label', t(`${gameTitle(game)} 작품 설명`, `Details for ${gameTitle(game)}`));
         detail.setAttribute('aria-haspopup', 'dialog');
         detail.addEventListener('click', () => {
           // WebKit does not focus buttons on touch before opening a dialog.
@@ -132,6 +145,7 @@
       }
     }
     renderPreview();
+    renderRights();
     trackVisible();
   }
   function select(id) {
