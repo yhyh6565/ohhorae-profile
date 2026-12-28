@@ -1,5 +1,7 @@
 (() => {
   const data = window.PROFILE_DATA;
+  const locale = window.ProfileLocale;
+  const { t, gameTitle, gameDescription } = locale;
   const analytics = window.ProfileMetrics;
   const $ = selector => document.querySelector(selector);
   const mobile = matchMedia('(max-width:760px)');
@@ -18,29 +20,62 @@
   function image(item, cls) {
     const img = node('img', cls);
     img.src = item.image;
-    img.alt = item.og?.['og:image:alt'] || item.title;
+    img.alt = cls === 'game-image' ? '' : t(item.og?.['og:image:alt'] || item.title, gameTitle(item));
     img.width = 1200; img.height = 630;
     return img;
   }
   $('#avatar').src = data.profile.avatar;
-  const bioLines = data.profile.description.split('\n').slice(0, 2).map(line => line.trim());
-  $('#bio').append(document.createTextNode(bioLines[0]), node('span', 'bio-extra', bioLines[1]));
   const actionLabel = game => ({
-    'lt-648541970': '인트라넷 열기',
-    'lt-648541969': '내부망 열기',
-    'lt-648543109': '사이트 열기',
-  }[game.id] || '게임 열기');
+    'lt-648541970': t('인트라넷 열기', 'Open intranet'),
+    'lt-648541969': t('내부망 열기', 'Open internal portal'),
+    'lt-648543109': t('사이트 열기', 'Open website'),
+  }[game.id] || t('게임 열기', 'Play game'));
   const details = $('#game-details');
+  const topics = ['전체', ...data.topics];
+  const topicLabel = topic => t(topic, ({
+    '전체': 'All',
+    '괴담출근': 'GSGW',
+    '변호됨': 'You Have Been Defended',
+  })[topic] || topic);
+  const newTab = () => t('새 탭', 'new tab');
+  function originalCopy(game) {
+    const original = node('details', 'original-copy');
+    original.append(node('summary', '', t('원본 제목과 설명', 'Original title and description')));
+    const text = node('div');
+    text.lang = 'ko';
+    text.append(node('strong', '', game.title), node('p', 'description', game.description));
+    original.append(text);
+    return original;
+  }
+  const unofficialWorks = new Set(['lt-648541970', 'lt-648541969', 'lt-648543109']);
+  const unofficialLabel = () => t('비공식 팬 창작', 'Unofficial fan creation');
+  function renderRights() {
+    const visibleTopics = state.topic === '전체' ? data.topics : [state.topic];
+    const notices = visibleTopics.map(locale.rightsNotice).filter(Boolean);
+    $('#rights-notice').replaceChildren(...notices.map(text => node('p', '', text)));
+  }
   function showDetails(game) {
-    $('#detail-title').textContent = game.title;
-    $('#detail-description').textContent = game.description;
+    $('#detail-title').textContent = gameTitle(game);
+    $('#detail-title').lang = gameTitle(game) === game.title ? 'ko' : locale.language;
+    $('#detail-description').textContent = gameDescription(game);
+    $('#detail-disclaimer').hidden = !unofficialWorks.has(game.id);
+    $('#detail-disclaimer').textContent = unofficialLabel();
+    $('#detail-original').replaceChildren(originalCopy(game));
     details.showModal();
   }
-  for (const social of data.profile.socials) {
-    const a = outbound(node('a', '', social.name === 'Tiktok' ? 'TikTok' : social.name), social);
-    a.setAttribute('aria-label', social.name + ' (새 탭)');
-    a.append(node('span', '', '↗'));
-    $('#socials').append(a);
+  function renderProfile() {
+    $('#bio').textContent = t(
+      '가상의 세계를 직접 경험할 수 있는 게임을 만듭니다.',
+      'I make games that let you step into fictional worlds.',
+    );
+    $('#socials').replaceChildren();
+    for (const social of data.profile.socials) {
+      const name = social.name === 'Tiktok' ? 'TikTok' : social.name;
+      const a = outbound(node('a', '', name), social);
+      a.setAttribute('aria-label', `${name} (${newTab()})`);
+      a.append(node('span', '', '↗'));
+      $('#socials').append(a);
+    }
   }
   const filtered = () => data.games.filter(game => state.topic === '전체' || game.topic === state.topic);
   function trackVisible() { analytics.observe(document.querySelectorAll('[data-link-id]')); }
@@ -52,43 +87,51 @@
     if (!game || mobile.matches) return;
     preview.dataset.linkId = game.id;
     const meta = node('div', 'preview-meta');
-    meta.textContent = game.topic;
-    const title = node('h3', '', game.title);
-    const desc = node('p', 'description', game.description);
+    meta.textContent = topicLabel(game.topic);
+    const title = node('h3', '', gameTitle(game));
+    title.lang = gameTitle(game) === game.title ? 'ko' : locale.language;
+    const desc = node('p', 'description', gameDescription(game));
     const play = outbound(node('a', 'play'), game);
-    play.setAttribute('aria-label', `${actionLabel(game)}: ${game.title} (새 탭)`);
+    play.setAttribute('aria-label', `${actionLabel(game)}: ${gameTitle(game)} (${newTab()})`);
     play.append(node('span', '', actionLabel(game)), node('span', 'pixel', '↗'));
-    preview.append(image(game, 'preview-image'), meta, title, desc, play);
+    preview.append(image(game, 'preview-image'), meta, title, desc);
+    if (unofficialWorks.has(game.id)) preview.append(node('p', 'unofficial', unofficialLabel()));
+    preview.append(originalCopy(game));
+    preview.append(play);
   }
   function renderGames() {
     const games = filtered();
     if (!games.some(g => g.id === state.selected)) state.selected = games[0]?.id;
-    $('#result-count').textContent = `${state.topic} 작품 ${games.length}개`;
+    $('#result-count').textContent = t(`${state.topic} 작품 ${games.length}개`, `${games.length} ${games.length === 1 ? 'result' : 'results'}`);
     $('#games').replaceChildren();
     for (const game of games) {
       const card = node(mobile.matches ? 'a' : 'button', 'game');
       card.dataset.linkId = game.id;
       if (mobile.matches) {
         outbound(card, game);
-        card.setAttribute('aria-label', game.title + ' 열기 (새 탭)');
       } else {
         card.type = 'button';
         card.setAttribute('aria-pressed', String(state.selected === game.id));
-        card.setAttribute('aria-label', game.title + ' 미리보기');
+        card.setAttribute('aria-label', t(`${gameTitle(game)} 미리보기`, `Preview ${gameTitle(game)}`));
         card.addEventListener('click', () => select(game.id));
       }
       const copy = node('span', 'game-copy');
-      copy.append(node('span', 'game-title', game.title));
+      const title = node('span', 'game-title', gameTitle(game));
+      title.lang = gameTitle(game) === game.title ? 'ko' : locale.language;
+      const text = node('span', 'game-card-text');
+      text.append(title);
+      if (unofficialWorks.has(game.id)) text.append(node('span', 'unofficial', unofficialLabel()));
+      copy.append(text);
       card.append(image(game, 'game-image'), copy);
       if (mobile.matches) {
-        card.setAttribute('aria-label', `${game.title}, ${actionLabel(game)} (새 탭)`);
+        card.setAttribute('aria-label', `${gameTitle(game)}, ${actionLabel(game)} (${newTab()})`);
         const arrow = node('span', 'mobile-arrow', '↗');
         arrow.setAttribute('aria-hidden', 'true');
         copy.append(arrow);
         const item = node('div', 'mobile-item');
-        const detail = node('button', 'detail-button', '작품 설명');
+        const detail = node('button', 'detail-button', t('작품 설명', 'Details'));
         detail.type = 'button';
-        detail.setAttribute('aria-label', `${game.title} 작품 설명`);
+        detail.setAttribute('aria-label', t(`${gameTitle(game)} 작품 설명`, `Details for ${gameTitle(game)}`));
         detail.setAttribute('aria-haspopup', 'dialog');
         detail.addEventListener('click', () => {
           // WebKit does not focus buttons on touch before opening a dialog.
@@ -102,6 +145,7 @@
       }
     }
     renderPreview();
+    renderRights();
     trackVisible();
   }
   function select(id) {
@@ -109,10 +153,10 @@
     document.querySelectorAll('button.game').forEach(card => card.setAttribute('aria-pressed', String(card.dataset.linkId === id)));
     renderPreview(); trackVisible();
   }
-  for (const topic of ['전체', ...data.topics]) {
+  for (const topic of topics) {
     const button = node('button', 'filter'); button.type = 'button';
     button.setAttribute('aria-pressed', String(topic === state.topic));
-    button.textContent = topic;
+    button.textContent = topicLabel(topic);
     button.addEventListener('click', () => {
       state.topic = topic;
       $('#filters').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
@@ -141,8 +185,7 @@
     if (details.open) details.close();
     renderGames();
   });
-  analytics.record('page_open');
-  renderGames();
+
 
   // A low-resolution landscape moves independently of the content and input flow.
   const canvas = $('#world');
@@ -196,10 +239,10 @@
     if (!frame) frame = requestAnimationFrame(step);
   }
   function motionUI() {
-    $('#motion').textContent = state.motionOff ? '배경 움직임 켜기' : '배경 움직임 끄기';
+    $('#motion').textContent = state.motionOff ? t('배경 움직임 켜기', 'Enable motion') : t('배경 움직임 끄기', 'Disable motion');
     $('#motion').setAttribute('aria-pressed', String(state.motionOff));
     $('#motion').disabled = reduced.matches;
-    if (reduced.matches) $('#motion').textContent = '동작 줄이기 적용 중';
+    if (reduced.matches) $('#motion').textContent = t('동작 줄이기 적용 중', 'Reduced motion');
     if (state.motionOff) { cancelAnimationFrame(frame); frame = 0; point.x = point.y = point.targetX = point.targetY = 0; draw(); }
   }
   window.addEventListener('pointermove', move, { passive: true });
@@ -208,5 +251,25 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(frame); frame = 0; } });
   $('#motion').addEventListener('click', () => { state.motionOff = !state.motionOff; motionUI(); });
   reduced.addEventListener('change', () => { state.motionOff = reduced.matches; motionUI(); });
-  resize(); motionUI();
+  function renderLanguage() {
+    renderProfile();
+    for (const [index, button] of [...$('#filters').children].entries()) {
+      const topic = topics[index];
+      button.textContent = topicLabel(topic);
+      button.lang = locale.language;
+      if (topic === '괴담출근') {
+        button.title = t('괴담에 떨어져도 출근을 해야 하는구나', 'Got dropped into a ghost story, still gotta work');
+        button.setAttribute('aria-label', button.title);
+      }
+    }
+    if (details.open) details.close();
+    renderGames();
+    motionUI();
+    const note = $('#storage-note');
+    if (!note.hidden) note.textContent = t('브라우저 저장이 제한되어 통계는 이 화면을 닫을 때까지만 유지됩니다.', 'Storage is blocked. Stats last until you close this page.');
+  }
+  locale.init(renderLanguage);
+  analytics.record('page_open');
+  renderLanguage();
+  resize();
 })();

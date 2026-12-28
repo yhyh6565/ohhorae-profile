@@ -24,7 +24,7 @@
     catch { storageAvailable = false; }
     if (!storageAvailable) {
       const note = document.querySelector('#storage-note');
-      if (note) { note.hidden = false; note.textContent = '브라우저 저장이 제한되어 통계는 이 화면을 닫을 때까지만 유지됩니다.'; }
+      if (note) { note.hidden = false; note.textContent = window.ProfileLocale.t('브라우저 저장이 제한되어 통계는 이 화면을 닫을 때까지만 유지됩니다.', 'Storage is blocked. Stats last until you close this page.'); }
     }
     return memory;
   }
