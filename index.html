@@ -4,44 +4,48 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>오호래 | 게임을 고르세요</title>
-  <meta name="description" content="오호래가 만든 세계로. 괴담출근, 변호됨 팬 게임과 웹 체험을 만나보세요.">
+  <title data-en="Oh Horae! | Pick a game">오호래 | 게임을 고르세요</title>
+  <meta name="description" data-en-content="Explore Oh Horae’s fan games and interactive worlds." content="오호래가 만든 세계로. 괴담출근, 변호됨 팬 게임과 웹 체험을 만나보세요.">
   <link rel="icon" href="assets/avatar.jpg">
   <link rel="stylesheet" href="style.css">
   <script src="data.js" defer></script>
-  <script src="analytics.js" defer></script>
+  <script src="locale.js" defer></script><script src="analytics.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#catalog">게임 목록으로 건너뛰기</a>
+  <a class="skip" data-en="Skip to games" href="#catalog">게임 목록으로 건너뛰기</a>
   <canvas id="world" aria-hidden="true"></canvas>
   <div class="page">
     <header class="topbar">
-      <a class="wordmark" href="./" aria-label="오호래 홈"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v4h8V4h4v4h4v12h-4v4h-4v-4H8v4H4v-4H0V8h4zm0 8v4h4v-4zm12 0v4h4v-4z"/></svg><span>OH HORAE!</span></a>
+      <a class="wordmark" href="./" aria-label="오호래 홈" data-en-label="Oh Horae home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v4h8V4h4v4h4v12h-4v4h-4v-4H8v4H4v-4H0V8h4zm0 8v4h4v-4zm12 0v4h4v-4z"/></svg><span>OH HORAE!</span></a>
+      <select id="language" aria-label="언어" data-en-label="Language">
+        <option value="ko" lang="ko">한국어</option>
+        <option value="en" lang="en">English</option>
+      </select>
       <button id="motion" class="quiet-button" type="button" aria-pressed="false">배경 움직임 끄기</button>
     </header>
-    <section class="profile" aria-label="프로필">
-      <div class="identity"><img id="avatar" width="72" height="72" alt="오호래 프로필"><div><h1>오호래<span>자급자족 바이브코딩</span></h1><p id="bio"></p></div></div>
-      <nav id="socials" class="socials" aria-label="SNS"></nav>
+    <section class="profile" aria-label="프로필" data-en-label="Profile">
+      <div class="identity"><img id="avatar" width="72" height="72" alt="오호래 프로필" data-en-alt="Oh Horae profile picture"><div><h1><span class="profile-name" data-en="Oh Horae!">오호래</span><span id="profile-tagline">자급자족 바이브코딩</span></h1><p id="bio"></p></div></div>
+      <nav id="socials" class="socials" aria-label="SNS" data-en-label="Social links"></nav>
     </section>
     <main id="catalog" tabindex="-1">
-      <div class="catalog-heading"><h2>게임을 고르세요<span class="pixel">SELECT A WORLD</span></h2></div>
-      <section class="cabinet" aria-label="게임 카탈로그">
-        <nav id="filters" class="filters" aria-label="작품 주제"></nav>
+      <div class="catalog-heading"><h2><span data-en="Pick a game">게임을 고르세요</span><span class="pixel">SELECT A WORLD</span></h2></div>
+      <section class="cabinet" aria-label="게임 카탈로그" data-en-label="Game catalog">
+        <nav id="filters" class="filters" aria-label="작품 주제" data-en-label="Topics"></nav>
         <div class="catalog-body">
-          <article id="preview" class="preview" aria-label="선택한 게임"></article>
+          <article id="preview" class="preview" aria-label="선택한 게임" data-en-label="Selected game"></article>
           <div class="library"><span id="result-count" class="visually-hidden" role="status"></span><div id="games" class="games"></div></div>
         </div>
-        <div class="cabinet-footer"><span class="key-hint"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 게임 선택 <kbd>Enter</kbd> 열기</span></div>
+        <div class="cabinet-footer"><span class="key-hint"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> <span data-en="Select game">게임 선택</span> <kbd>Enter</kbd> <span data-en="Open">열기</span></span></div>
       </section>
     </main>
-    <footer class="footer"><span class="pixel">I MAKE UNSERIOUS THINGS.</span><div><a href="https://linktr.ee/hello.ibuildthings" target="_blank" rel="noopener noreferrer">원래 프로필 ↗</a><a href="metrics.html">로컬 통계</a></div></footer>
+    <footer class="footer"><span class="pixel">I MAKE UNSERIOUS THINGS.</span><div><a href="https://linktr.ee/hello.ibuildthings" target="_blank" rel="noopener noreferrer" data-en="Original profile ↗">원래 프로필 ↗</a><a href="metrics.html" data-en="Local stats">로컬 통계</a></div></footer>
     <p id="storage-note" class="storage-note" hidden role="status"></p>
   </div>
   <dialog id="game-details" aria-labelledby="detail-title">
     <h2 id="detail-title"></h2>
-    <p id="detail-description" class="description"></p>
-    <form method="dialog"><button type="submit" autofocus>닫기</button></form>
+    <p id="detail-description" class="description"></p><div id="detail-original"></div>
+    <form method="dialog"><button type="submit" autofocus data-en="Close">닫기</button></form>
   </dialog>
   <noscript><p class="noscript">게임 목록을 보려면 JavaScript를 켜 주세요. <a href="https://linktr.ee/hello.ibuildthings">원래 프로필 열기</a></p></noscript>
 </body>
