@@ -268,6 +268,10 @@
     const note = $('#storage-note');
     if (!note.hidden) note.textContent = t('브라우저 저장이 제한되어 통계는 이 화면을 닫을 때까지만 유지됩니다.', 'Storage is blocked. Stats last until you close this page.');
   }
+  $('#analytics-info').addEventListener('click', () => {
+    $('#analytics-info').focus({ preventScroll: true });
+    $('#analytics-privacy').showModal();
+  });
   locale.init(renderLanguage);
   analytics.record('page_open');
   renderLanguage();

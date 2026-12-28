@@ -37,6 +37,7 @@
     // An activation proves exposure even when faster than the visibility timer.
     view(id);
     record('link_click', id);
+    window.ProfileHub?.click(id);
   }
   let observer;
   let observedNodes = [];
