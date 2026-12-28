@@ -25,14 +25,18 @@
     return img;
   }
   $('#avatar').src = data.profile.avatar;
-  const bioLines = data.profile.description.split('\n').map(line => line.trim());
   const actionLabel = game => ({
     'lt-648541970': t('인트라넷 열기', 'Open intranet'),
     'lt-648541969': t('내부망 열기', 'Open internal portal'),
     'lt-648543109': t('사이트 열기', 'Open website'),
   }[game.id] || t('게임 열기', 'Play game'));
   const details = $('#game-details');
-  const topicLabel = topic => topic === '전체' ? t('전체', 'All') : topic;
+  const topics = ['전체', ...data.topics];
+  const topicLabel = topic => t(topic, ({
+    '전체': 'All',
+    '괴담출근': 'GSGW',
+    '변호됨': 'You Have Been Defended',
+  })[topic] || topic);
   const newTab = () => t('새 탭', 'new tab');
   function originalCopy(game) {
     const original = node('details', 'original-copy');
@@ -51,11 +55,10 @@
     details.showModal();
   }
   function renderProfile() {
-    $('#bio').replaceChildren(
-      document.createTextNode(t(bioLines[0], bioLines[2])),
-      node('span', 'bio-extra', t(bioLines[1], 'I make fictional worlds you can play in.')),
+    $('#bio').textContent = t(
+      '가상의 세계를 직접 경험할 수 있는 게임을 만듭니다.',
+      'I make games that let you step into fictional worlds.',
     );
-    $('#profile-tagline').hidden = locale.language === 'en';
     $('#socials').replaceChildren();
     for (const social of data.profile.socials) {
       const name = social.name === 'Tiktok' ? 'TikTok' : social.name;
@@ -136,7 +139,7 @@
     document.querySelectorAll('button.game').forEach(card => card.setAttribute('aria-pressed', String(card.dataset.linkId === id)));
     renderPreview(); trackVisible();
   }
-  for (const topic of ['전체', ...data.topics]) {
+  for (const topic of topics) {
     const button = node('button', 'filter'); button.type = 'button';
     button.setAttribute('aria-pressed', String(topic === state.topic));
     button.textContent = topicLabel(topic);
@@ -237,9 +240,13 @@
   function renderLanguage() {
     renderProfile();
     for (const [index, button] of [...$('#filters').children].entries()) {
-      const topic = ['전체', ...data.topics][index];
+      const topic = topics[index];
       button.textContent = topicLabel(topic);
-      button.lang = topic === '전체' ? locale.language : 'ko';
+      button.lang = locale.language;
+      if (topic === '괴담출근') {
+        button.title = t('괴담에 떨어져도 출근을 해야 하는구나', 'Got dropped into a ghost story, still gotta work');
+        button.setAttribute('aria-label', button.title);
+      }
     }
     if (details.open) details.close();
     renderGames();
